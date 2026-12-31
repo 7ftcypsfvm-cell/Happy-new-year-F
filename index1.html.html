@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช้าใหม่ของแก</title>
+<meta name="claude:search" content="หน้าการ์ดให้กำลังใจเพื่อนรับปีใหม่ภาษาไทย เลื่อนแถบให้พระอาทิตย์ขึ้นเหนือภูเขา แล้วแตะเปิดการ์ดข้อความให้กำลังใจ จบด้วยหน้าสวัสดีปีใหม่พร้อมเพลง Auld Lang Syne">
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Mitr,sans-serif;font-weight:300;text-align:center;color:#fff;background:#1d2247;overflow-x:hidden}
+.bg{position:fixed;inset:0;overflow:hidden}
+.day{position:absolute;inset:0;background:linear-gradient(#6fb7e8,#ffd6a5 60%,#ffb4a2);opacity:var(--p)}
+.sun{position:absolute;left:50%;top:calc(92% - var(--p)*72%);width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(#fffbe0,#ffd166 60%,#ff9f68);box-shadow:0 0 80px 30px #ffd16680}
+.hill{position:absolute;left:-20%;right:-20%;bottom:0;height:30%;background:#3f7d6e;clip-path:polygon(0 70%,22% 15%,40% 60%,62% 0,82% 55%,100% 30%,100% 100%,0 100%)}
+.hill+.hill{height:18%;background:#275a55;transform:scaleX(-1)}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px}
+.box{background:#1d2247d9;border-radius:28px;padding:28px 22px;width:min(100%,400px);box-shadow:0 16px 40px #0004}
+h1{font:400 2.3rem/1.5 Itim,cursive;color:#ffd166}
+p{font-size:1.1rem;line-height:1.8;margin-top:10px}
+input{width:100%;margin-top:22px;height:36px;accent-color:#ffd166}
+button{font:500 1.05rem Mitr,sans-serif;border:0;border-radius:40px;padding:13px 30px;margin-top:20px;background:#ffd166;color:#1d2247;cursor:pointer}
+[hidden]{display:none}
+.end{border:2px solid #ffd166;box-shadow:0 0 50px #ffd16699}
+.end h1{font-size:2.8rem}
+.year{font:500 5rem/1.2 Mitr,sans-serif;background:linear-gradient(#fff6c9,#ffd166,#ff9f68);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bg i{position:absolute;top:-8%;font-style:normal;font-size:1.3rem;animation:fall 6s linear infinite both}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+#card{min-height:7.5em;display:grid;place-items:center;background:#fff8ec;color:#2b2d52;border-radius:18px;padding:18px;margin-top:16px}
+.flip{animation:f .5s}
+@keyframes f{from{transform:rotateY(90deg)}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="day"></div><div class="sun"></div><div class="hill"></div><div class="hill"></div></div>
+<main>
+  <div class="box" id="a">
+    <h1>ถึงเพื่อนคนเก่ง</h1>
+    <p>คืนที่ยาวแค่ไหนก็มีเช้าเสมอ<br>ลองเลื่อนแถบนี้ พาพระอาทิตย์ขึ้นดูสิ</p>
+    <input type="range" id="r" min="0" max="100" value="0" aria-label="เลื่อนให้พระอาทิตย์ขึ้น">
+    <button id="go" hidden>เปิดกำลังใจ</button>
+  </div>
+  <div class="box" id="b" hidden>
+    <h1>กำลังใจของแก</h1>
+    <div id="card" aria-live="polite"></div>
+    <button id="next">ขออีกใบ</button>
+  </div>
+  <div class="box end" id="c" hidden>
+    <h1>สวัสดีปีใหม่</h1>
+    <div class="year">2027</div>
+    <p>ขอให้เช้าวันใหม่ของปีนี้<br>มีแต่เรื่องดี ๆ รออยู่ 🌅</p>
+    <button id="song">♫ ฟังเพลงอีกครั้ง</button>
+  </div>
+</main>
+<script>
+const CARDS=[
+"ปีที่ผ่านมาผ่านอะไรมาเยอะมาก มาถึงตรงได้ก็เก่งแล้วนะ👍",
+"ไม่ต้องรีบเท่าใคร เดินตามแนวทางตัวเองก็ถึงเหมือนกัน🌇",
+"วันไหนทำได้นิดเดียว นิดเดียวก็นับนะ✌️",
+"เหนื่อยก็พักบ้าง แล้วมาเริ่มกันใหม่👊",
+"สวัสดีปีใหม่ 2027 ขอให้ปีนี้ใจดีมากๆ🧙‍♂️🎅"];
+const $=id=>document.getElementById(id);
+$('r').oninput=e=>{document.documentElement.style.setProperty('--p',e.target.value/100);$('go').hidden=e.target.value<95};
+let i=0;
+function card(){const c=$('card');c.textContent=CARDS[i];c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
+$('next').textContent=i===CARDS.length-1?'ไปหน้าสุดท้าย ✨':'ขออีกใบ';}
+$('go').onclick=()=>{$('a').hidden=true;$('b').hidden=false;card()};
+// เพลง Auld Lang Syne สังเคราะห์ในเครื่อง [โน้ต, จังหวะ]
+const SONG=[[67,1],[72,1.5],[72,.5],[72,1],[76,1],[74,1.5],[72,.5],[74,1],[76,1],[72,1.5],[72,.5],[76,1],[79,1],[81,3],[81,1],[79,1.5],[76,.5],[76,1],[72,1],[74,1.5],[72,.5],[74,1],[76,1],[72,1.5],[69,.5],[69,1],[67,1],[72,4]];
+let ac,out;
+function play(){
+  try{navigator.audioSession.type='playback'}catch(e){}
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(out)out.disconnect();out=ac.createGain();out.connect(ac.destination);
+  let t=ac.currentTime+.1;
+  for(const [n,b] of SONG){
+    for(const [m,v] of [[n,.2],[n-12,.07]]){
+      const o=ac.createOscillator(),g=ac.createGain(),d=b*.55;
+      o.type='triangle';o.frequency.value=440*2**((m-69)/12);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.3);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.3);
+    }
+    t+=b*.55;
+  }
+}
+function finale(){
+  $('b').hidden=true;$('c').hidden=false;play();
+  for(let k=0;k<40;k++){const s=document.createElement('i');s.textContent=['✨','🎉','⭐','🌸'][k%4];s.style.left=Math.random()*96+'%';s.style.animationDelay=Math.random()*5+'s';document.querySelector('.bg').appendChild(s)}
+}
+$('next').onclick=()=>{if(i===CARDS.length-1)finale();else{i++;card()}};
+$('song').onclick=play;
+</script>
+</body>
+</html>
